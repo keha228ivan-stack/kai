@@ -48,6 +48,8 @@ npm install
 npm start
 ```
 
+`npm start` теперь поднимает и веб-сервер, и FastAPI бэкенд одновременно.
+
 Open browser and click **Load employees**. Client logs in via `/auth/login` and reads `/employees`.
 
 ## Desktop client (employee)
