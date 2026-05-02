@@ -1,28 +1,49 @@
-# Unified HR System (Web + Desktop + Mobile + Shared Backend)
+# Единая HR-система: backend + web + desktop + mobile
 
-## Project structure
+## Что это
+Это заготовка проекта, где **три клиента** (веб для HR/менеджеров, десктоп для сотрудников и мобильный для руководства) работают через **один общий backend API**.
 
-- `backend/` — FastAPI backend with single API for all clients.
-- `frontend/web/` — web client for HR/managers.
-- `frontend/desktop/` — Python desktop sample client for employees.
-- `frontend/mobile/` — mobile API module (React Native style) for executives.
+## Структура
 
-## Backend
+```text
+project/
+├── backend/
+│   ├── app/
+│   │   ├── main.py        # FastAPI эндпоинты
+│   │   ├── auth.py        # JWT, роли, авторизация
+│   │   ├── models.py      # SQLAlchemy модели
+│   │   ├── schemas.py     # Pydantic схемы
+│   │   └── database.py    # Подключение к БД
+│   └── requirements.txt
+├── frontend/
+│   ├── web/               # Веб-клиент для HR/менеджеров
+│   ├── desktop/           # Пример десктоп-клиента (Python)
+│   └── mobile/            # Пример мобильного API-модуля
+└── README.md
+```
 
-### Features
+## Как это работает (коротко)
+1. Клиент логинится на `POST /auth/login`, получает JWT.
+2. Дальше клиент отправляет JWT в `Authorization: Bearer <token>`.
+3. Backend проверяет токен и роль (`manager`, `employee`, `executive`).
+4. В зависимости от роли разрешает или запрещает доступ к данным.
+5. Все клиенты ходят в **одни и те же** API-эндпоинты.
 
-- FastAPI + SQLAlchemy.
-- JWT auth with roles: `manager`, `employee`, `executive`.
-- Shared endpoints:
-  - `POST /auth/login`
-  - `GET /employees`
-  - `POST /employees`
-  - `GET /courses`
-  - `POST /courses`
-  - `GET /reports`
-  - `GET /dashboard`
+## API (единый для всех клиентов)
+- `POST /auth/login` — вход пользователя.
+- `GET /employees` — список сотрудников.
+- `POST /employees` — создание сотрудника (manager/executive).
+- `GET /courses` — список курсов.
+- `POST /courses` — создание курса (manager).
+- `GET /reports` — отчёты (manager/executive).
+- `GET /dashboard` — сводка для руководства (executive).
 
-### Run backend
+## Роли
+- `manager` — управление сотрудниками и курсами.
+- `employee` — базовый доступ (например, просмотр курсов).
+- `executive` — отчёты и дашборд.
+
+## Локальный запуск backend
 
 ```bash
 cd project/backend
@@ -32,15 +53,15 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Swagger UI: `http://127.0.0.1:8000/docs`
+Swagger: `http://127.0.0.1:8000/docs`
 
-Demo users (created at startup):
+## Демо-пользователи
+Создаются автоматически при старте backend:
+- `manager / manager123`
+- `employee / employee123`
+- `executive / executive123`
 
-- manager / manager123
-- employee / employee123
-- executive / executive123
-
-## Web client (manager)
+## Запуск web-клиента (и backend одной командой)
 
 ```bash
 cd project/frontend/web
@@ -48,11 +69,11 @@ npm install
 npm start
 ```
 
-`npm start` теперь поднимает и веб-сервер, и FastAPI бэкенд одновременно.
+`npm start` поднимает:
+- FastAPI backend (`127.0.0.1:8000`)
+- веб-страницу клиента (через `serve`)
 
-Open browser and click **Load employees**. Client logs in via `/auth/login` and reads `/employees`.
-
-## Desktop client (employee)
+## Запуск desktop-клиента
 
 ```bash
 cd project/frontend/desktop
@@ -62,12 +83,12 @@ pip install requests
 python client.py
 ```
 
-## Mobile client (executive)
+## Mobile (React Native)
+Используй `frontend/mobile/api.js`.
 
-- Use `frontend/mobile/api.js` in React Native project.
-- Set `API_URL` to your computer LAN IP (or ngrok URL).
+Важно: в `API_URL` укажи LAN IP твоего компа или URL ngrok, если тестируешь на реальном телефоне.
 
-Example:
+Пример:
 
 ```js
 const token = await login("executive", "executive123");
@@ -75,16 +96,14 @@ const dashboard = await getDashboard(token);
 console.log(dashboard);
 ```
 
-Run React Native app:
+Запуск React Native:
 
 ```bash
 react-native run-android
-# or
+# или
 react-native run-ios
 ```
 
-## Notes
-
-- Current DB is SQLite (`hr_system.db`) for quick local development.
-- To migrate to PostgreSQL, replace `DATABASE_URL` in `backend/app/database.py`.
-- All clients are connected to one backend and one API contract.
+## База данных
+Сейчас используется SQLite (`hr_system.db`) для простого старта.
+Если захочешь PostgreSQL, поменяй `DATABASE_URL` в `backend/app/database.py`.
